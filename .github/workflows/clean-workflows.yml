@@ -38,7 +38,7 @@ jobs:
       - name: 🐍 set up python
         uses: actions/setup-python@v6.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: install dependencies
         run: |
