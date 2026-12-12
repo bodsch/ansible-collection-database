@@ -1,18 +1,14 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 # (c) 2020-2024, Bodo Schulz <bodo@boone-schulz.de>
 # Apache (see LICENSE or https://opensource.org/licenses/Apache-2.0)
 
-from __future__ import absolute_import, print_function
 
 import grp
 import os
 import pwd
 
 from ansible.module_utils.basic import AnsibleModule
-
-__metaclass__ = type
 
 ANSIBLE_METADATA = {
     "metadata_version": "0.1",
@@ -21,7 +17,7 @@ ANSIBLE_METADATA = {
 }
 
 
-class MariadbBootstrap(object):
+class MariadbBootstrap:
     """
     Main Class
     """

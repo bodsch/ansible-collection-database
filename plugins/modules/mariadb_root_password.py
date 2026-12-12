@@ -1,14 +1,11 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 # (c) 2020-2024, Bodo Schulz <bodo@boone-schulz.de>
 # Apache (see LICENSE or https://opensource.org/licenses/Apache-2.0)
 
-from __future__ import absolute_import, division, print_function
 
 import hashlib
 import os
-from typing import Optional
 
 from ansible.module_utils.basic import AnsibleModule
 
@@ -53,7 +50,7 @@ EXAMPLES = """
 # ---------------------------------------------------------------------------------------
 
 
-class MariaDBRootPassword(object):
+class MariaDBRootPassword:
     """
     Main Class to implement the Icinga2 API Client
     """
@@ -178,7 +175,7 @@ class MariaDBRootPassword(object):
             with open(self.mycnf_file, "w") as configfile:
                 config.write(configfile)
 
-    def _read_ini(self, config: Optional[ConfigParser] = None):
+    def _read_ini(self, config: ConfigParser | None = None):
         """ """
         ini_password = None
         ini_username = None

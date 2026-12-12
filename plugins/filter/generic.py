@@ -1,7 +1,5 @@
 # python 3 headers, required if submitting to Ansible
-from __future__ import absolute_import, print_function
 
-__metaclass__ = type
 
 import os
 
@@ -10,7 +8,7 @@ from ansible.utils.display import Display
 display = Display()
 
 
-class FilterModule(object):
+class FilterModule:
     """ """
 
     def filters(self):

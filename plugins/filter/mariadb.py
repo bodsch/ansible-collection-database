@@ -1,23 +1,20 @@
 # python 3 headers, required if submitting to Ansible
-from __future__ import absolute_import, print_function
 
-__metaclass__ = type
 
 import os
 import re
-from typing import List
 
 try:
     from collections.abc import Mapping
 except ImportError:  # pragma: no cover
-    from collections import Mapping
+    from collections.abc import Mapping
 
 from ansible.utils.display import Display
 
 display = Display()
 
 
-class FilterModule(object):
+class FilterModule:
     """ """
 
     def filters(self):
@@ -218,7 +215,7 @@ class FilterModule(object):
         """ """
         display.v(f"client_packages({data})")
 
-        result: List = []
+        result: list = []
         pat = r".*-client"
 
         _client = [x for x in data if re.search(pat, x)]

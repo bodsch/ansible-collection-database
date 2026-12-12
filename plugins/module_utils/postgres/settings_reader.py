@@ -20,10 +20,11 @@ import os
 
 # import pathlib
 import re
+from collections.abc import Iterable
 
 # import socket
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any
 
 # --- Hauptklasse -------------------------------------------------------------
 
@@ -32,14 +33,14 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 class PgSettingsReader:
 
     module: Any
-    keys: Optional[Iterable[str]] = None
+    keys: Iterable[str] | None = None
     dbname: str = "postgres"
-    user: Optional[str] = None  # None => lib Default
+    user: str | None = None  # None => lib Default
     connect_timeout: int = 5
-    socket_dirs: Tuple[str, ...] = ("/var/run/postgresql", "/run/postgresql", "/tmp")
+    socket_dirs: tuple[str, ...] = ("/var/run/postgresql", "/run/postgresql", "/tmp")
     tcp_host: str = "127.0.0.1"
     tcp_port: int = 5432
-    conf_path: Optional[str] = None  # wenn None => auto
+    conf_path: str | None = None  # wenn None => auto
 
     def __post_init__(self):
 
@@ -54,7 +55,7 @@ class PgSettingsReader:
         )
         self._ASSIGN_RE = re.compile(r"""^\s*([a-zA-Z0-9_.]+)\s*=\s*(.+?)\s*$""")
 
-    def read(self) -> Dict[str, str]:
+    def read(self) -> dict[str, str]:
 
         self.module.log(msg="PgSettingsReader::read()")
 
@@ -80,7 +81,6 @@ class PgSettingsReader:
                         conn.close()
                     except Exception as e:
                         self.module.log(f" ERROR close socket: {e}")
-                        pass
 
             except Exception as e:
                 self.module.log(msg=f"sql:failed host={d} port={port} error={e}")
@@ -103,10 +103,8 @@ class PgSettingsReader:
                     conn.close()
                 except Exception as e:
                     self.module.log(f" ERROR close TCP: {e}")
-                    pass
         except Exception as e:
             self.module.log(f" ERROR fetch settings over TCP: {e}")
-            pass
 
         # 3) Datei-Parser
         self.module.log("- config ...")
@@ -146,7 +144,7 @@ class PgSettingsReader:
         # Entferne trailing/leading Quotesfragmente
         return v.strip()
 
-    def _parse_file(self, path: str, seen: set[str], result: Dict[str, str]) -> None:
+    def _parse_file(self, path: str, seen: set[str], result: dict[str, str]) -> None:
         """ """
         # self.module.log(msg=f"PgSettingsReader::_parse_file(path: {path}, seen: {seen}, result:{result})")
 
@@ -193,7 +191,7 @@ class PgSettingsReader:
                 key, val = m_set.group(1), self._unquote(m_set.group(2))
                 result[key] = val
 
-    def parse_postgresql_conf(self, conf_path: Optional[str] = None) -> Dict[str, str]:
+    def parse_postgresql_conf(self, conf_path: str | None = None) -> dict[str, str]:
         """Sucht conf automatisch, wenn nicht angegeben, und parst inkl. Includes."""
 
         self.module.log(
@@ -228,7 +226,7 @@ class PgSettingsReader:
         if not files:
             return {}
 
-        settings: Dict[str, str] = {}
+        settings: dict[str, str] = {}
         seen: set[str] = set()
 
         self._parse_file(sorted(files)[0], seen, settings)
@@ -240,9 +238,9 @@ class PgSettingsReader:
     def _connect(
         self,
         dbname: str,
-        user: Optional[str],
-        host: Optional[str],
-        port: Optional[int],
+        user: str | None,
+        host: str | None,
+        port: int | None,
         timeout: int,
     ):
         """Versucht psycopg2, sonst psycopg3. Gibt (conn, kind) zurück, kind in {'pg2','pg3'}."""
@@ -275,8 +273,8 @@ class PgSettingsReader:
                 raise RuntimeError(f"DB-Verbindung fehlgeschlagen: {e_pg2} / {e_pg3}")
 
     def _fetch_settings_OLD(
-        self, conn, kind: str, keys: Optional[Iterable[str]]
-    ) -> Dict[str, str]:
+        self, conn, kind: str, keys: Iterable[str] | None
+    ) -> dict[str, str]:
         """ """
         self.module.log(
             msg=f"PgSettingsReader::_fetch_settings(conn, kind: {kind}, keys: {keys})"
@@ -295,24 +293,22 @@ class PgSettingsReader:
         self.module.log(msg=f"= _sql: {_sql}")
 
         if kind == "pg2":
-            with conn:
-                with conn.cursor() as cur:
-                    cur.execute(sql, (list(keys),) if keys else None)
+            with conn, conn.cursor() as cur:
+                cur.execute(sql, (list(keys),) if keys else None)
 
-                    return {name: val for name, val in cur.fetchall()}
+                return {name: val for name, val in cur.fetchall()}
         else:  # pg3
-            with conn:
-                with conn.cursor() as cur:
-                    try:
-                        cur.execute(sql, (list(keys),) if keys else None)
-                    except Exception as e:
-                        self.module.log(msg=f"ERROR: {e}")
+            with conn, conn.cursor() as cur:
+                try:
+                    cur.execute(sql, (list(keys),) if keys else None)
+                except Exception as e:
+                    self.module.log(msg=f"ERROR: {e}")
 
-                    return {name: val for name, val in cur.fetchall()}
+                return {name: val for name, val in cur.fetchall()}
 
     def _fetch_settings(
-        self, conn, kind: str, keys: Optional[Iterable[str]]
-    ) -> Dict[str, str]:
+        self, conn, kind: str, keys: Iterable[str] | None
+    ) -> dict[str, str]:
         """ """
         self.module.log(
             msg=f"PgSettingsReader::_fetch_settings(conn, kind: {kind}, keys: {keys})"
@@ -345,7 +341,7 @@ class PgSettingsReader:
                 self.module.log(f" type {type(rows)}")
                 self.module.log(f" {rows}")
 
-                out: Dict[str, str] = {}
+                out: dict[str, str] = {}
                 for name, val in rows:
                     k = self._decode_db_value(conn, name)
                     v = self._decode_db_value(conn, val)
@@ -357,8 +353,8 @@ class PgSettingsReader:
     # --- Socket-Erkennung --------------------------------------------------------
 
     def _discover_unix_sockets(
-        self, extra_dirs: Optional[Iterable[str]] = None
-    ) -> List[Tuple[str, int]]:
+        self, extra_dirs: Iterable[str] | None = None
+    ) -> list[tuple[str, int]]:
         """Finde .s.PGSQL.* in üblichen Verzeichnissen. Liefert (dir, port)."""
 
         self.module.log(

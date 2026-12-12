@@ -6,6 +6,10 @@
 # Changes to this file will be preserved when updating the Debian package.
 #
 
+# detect mariadb binary
+MARIADB_BIN=$(command -v mariadb)
+
+
 if [ -f /usr/share/mysql/debian-start.inc.sh ]; then
   source /usr/share/mysql/debian-start.inc.sh
 fi
@@ -29,9 +33,6 @@ if [ -e /root/.my.cnf ]
 then
   DEFAULTS_FILE=/root/.my.cnf
 fi
-
-# detect mariadb binary
-MARIADB_BIN=$(command -v mariadb)
 
 if [ -n "${MARIADB_BIN}" ]
 then

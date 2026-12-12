@@ -1,10 +1,8 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 # (c) 2020-2024, Bodo Schulz <bodo@boone-schulz.de>
 # Apache (see LICENSE or https://opensource.org/licenses/Apache-2.0)
 
-from __future__ import absolute_import, print_function
 
 import grp
 import hashlib
@@ -15,8 +13,6 @@ import shutil
 # from ansible.module_utils import distro
 from ansible.module_utils.basic import AnsibleModule
 
-__metaclass__ = type
-
 ANSIBLE_METADATA = {
     "metadata_version": "0.1",
     "status": ["preview"],
@@ -24,7 +20,7 @@ ANSIBLE_METADATA = {
 }
 
 
-class MariadbDataDirectories(object):
+class MariadbDataDirectories:
     """
     Main Class
     """
@@ -219,7 +215,7 @@ def main():
     helper = MariadbDataDirectories(module)
     result = helper.run()
 
-    module.log(msg="= result: {}".format(result))
+    module.log(msg=f"= result: {result}")
 
     module.exit_json(**result)
 

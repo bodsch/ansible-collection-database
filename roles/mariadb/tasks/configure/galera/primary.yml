@@ -30,7 +30,7 @@
 
     - name: create sst user
       become: true
-      ansible.mysql.mysql_user:
+      ansible.mariadb.mariadb_user:
         user: "{{ mariadb_galera.sst.auth.username }}"
         password: "{{ mariadb_galera.sst.auth.password }}"
         priv:

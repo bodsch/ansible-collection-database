@@ -1,5 +1,4 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 # Copyright: (c) 2013, Balazs Pocze <banyek@gawker.com>
 # Copyright: (c) 2019, Andrew Klychkov (@Andersson007) <aaklychkov@mail.ru>
@@ -7,7 +6,6 @@
 # Certain parts are taken from Mark Theunissen's mysqldb module
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
-from __future__ import absolute_import, division, print_function
 
 import os
 import warnings
@@ -25,9 +23,6 @@ from ansible.module_utils.mysql import (
     mysql_driver_fail_msg,
 )
 from ansible.module_utils.six.moves import configparser
-
-__metaclass__ = type
-
 
 DOCUMENTATION = r"""
 ---

@@ -1,15 +1,13 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 # (c) 2020-2024, Bodo Schulz <bodo@boone-schulz.de>
 # Apache (see LICENSE or https://opensource.org/licenses/Apache-2.0)
 
-from __future__ import absolute_import, division, print_function
 
 # import hashlib
 # import json
 # import os
-from typing import Any, List
+from typing import Any
 
 from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.bodsch.database.plugins.module_utils.postgres.settings_reader import (
@@ -70,9 +68,9 @@ class PostgresConnection:
 
         return dict(failed=False, changed=False, msg="failed")
 
-    def find_socket_files(self, directories: List) -> List:
+    def find_socket_files(self, directories: list) -> list:
         """ """
-        result: List = []
+        result: list = []
 
         return result
 

@@ -1,10 +1,8 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 # (c) 2020-2024, Bodo Schulz <bodo@boone-schulz.de>
 # Apache (see LICENSE or https://opensource.org/licenses/Apache-2.0)
 
-from __future__ import absolute_import, print_function
 
 import grp
 import os
@@ -14,8 +12,6 @@ import shutil
 # from ansible.module_utils import distro
 from ansible.module_utils.basic import AnsibleModule
 
-__metaclass__ = type
-
 ANSIBLE_METADATA = {
     "metadata_version": "0.1",
     "status": ["preview"],
@@ -23,7 +19,7 @@ ANSIBLE_METADATA = {
 }
 
 
-class MariadbDataDirectories(object):
+class MariadbDataDirectories:
     """
     Main Class
     """
@@ -49,16 +45,14 @@ class MariadbDataDirectories(object):
             return dict(
                 changed=False,
                 failed=False,
-                msg="source '{}' and destination '{}' are the same".format(
-                    self.source, self.destination
-                ),
+                msg=f"source '{self.source}' and destination '{self.destination}' are the same",
             )
 
         if os.path.exists(self.destination):
             return dict(
                 failed=False,
                 changed=False,
-                msg="directory {} already exists".format(self.destination),
+                msg=f"directory {self.destination} already exists",
             )
 
         # info = Path(self.source)
@@ -67,7 +61,7 @@ class MariadbDataDirectories(object):
 
         owner, group = self.get_file_ownership(self.source)
 
-        self.module.log(msg="  owner: {} | group: {}".format(owner, group))
+        self.module.log(msg=f"  owner: {owner} | group: {group}")
 
         try:
             shutil.copytree(self.source, self.destination)
@@ -79,19 +73,19 @@ class MariadbDataDirectories(object):
                 for item in files:
                     shutil.chown(os.path.join(root, item), owner, group)
 
-            os.rename(self.source, "{}.dist".format(self.source))
+            os.rename(self.source, f"{self.source}.dist")
 
         # Directories are the same
         except shutil.Error as e:
-            self.module.log(msg="  Directory not copied. Error: {}".format(e))
+            self.module.log(msg=f"  Directory not copied. Error: {e}")
         # Any error saying that the directory doesn't exist
         except OSError as e:
-            self.module.log(msg="  Directory not copied. Error: {}".format(e))
+            self.module.log(msg=f"  Directory not copied. Error: {e}")
 
         return dict(
             changed=True,
             failed=False,
-            msg="directory {} synced to {}".format(self.source, self.destination),
+            msg=f"directory {self.source} synced to {self.destination}",
         )
 
 

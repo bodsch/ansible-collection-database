@@ -22,7 +22,7 @@
 
 - name: detect if postgresql installed
   ansible.builtin.stat:
-    path: /usr/bin/psql # */usr/bin/postgres  # /usr/bin/psql
+    path: /usr/bin/psql
     get_checksum: false
     get_mime: false
   register: postgresql_binary_file

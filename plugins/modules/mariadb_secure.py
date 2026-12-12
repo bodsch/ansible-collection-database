@@ -1,10 +1,8 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 # (c) 2020-2024, Bodo Schulz <bodo@boone-schulz.de>
 # Apache (see LICENSE or https://opensource.org/licenses/Apache-2.0)
 
-from __future__ import absolute_import, division, print_function
 
 import os
 
@@ -39,7 +37,7 @@ EXAMPLES = """
 # ---------------------------------------------------------------------------------------
 
 
-class MariaDBSecure(object):
+class MariaDBSecure:
     """
     Main Class to implement the Icinga2 API Client
     """
@@ -211,12 +209,12 @@ class MariaDBSecure(object):
         """
         execute commands
         """
-        self.module.log(msg="commands: {}".format(commands))
+        self.module.log(msg=f"commands: {commands}")
 
         rc, out, err = self.module.run_command(commands, check_rc=True)
-        self.module.log(msg="  rc : '{}'".format(rc))
-        self.module.log(msg="  out: '{}'".format(out))
-        self.module.log(msg="  err: '{}'".format(err))
+        self.module.log(msg=f"  rc : '{rc}'")
+        self.module.log(msg=f"  out: '{out}'")
+        self.module.log(msg=f"  err: '{err}'")
         return rc, out, err
 
     def _mysql_connect(self):

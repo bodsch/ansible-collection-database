@@ -4,9 +4,10 @@ mariadb_build_packages: []
 
 mariadb_dependencies: []
 
-mariadb_python_packages:
-  - name: mysqlclient
-    version: 2.1.0
+mariadb_python_packages: []
+  # obsolete
+  # - name: mysqlclient
+  #   version: 2.1.0
 
 mariadb_run_directory: "/run/mysqld"
 
