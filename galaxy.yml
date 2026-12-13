@@ -2,7 +2,7 @@
 namespace: bodsch
 name: database
 
-version: 2.1.0
+version: 3.0.0
 
 readme: README.md
 
@@ -21,7 +21,7 @@ tags:
   - databases
 
 dependencies:
-  ansible.mysql: ">=5.0"
+  ansible.mariadb: ">=6.0"
   ansible.posix: ">=2.2"
   bodsch.core: ">=2.13.5"
   bodsch.scm: ">=1.11.0"
