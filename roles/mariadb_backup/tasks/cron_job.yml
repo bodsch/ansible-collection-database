@@ -6,6 +6,11 @@
   ansible.builtin.set_fact:
     mariadb_backup_cron: "{{ mariadb_backup_defaults_cron | combine(mariadb_backup_cron, recursive=True) }}"
 
+- name: ensure that dbus service are running
+  ansible.builtin.service:
+    name: dbus
+    state: started
+
 - name: remove background cron job
   when:
     - not running_in_check_mode

@@ -10,6 +10,7 @@ mariadb_backup_local_tmp_directory: "{{
 
 mariadb_backup_client_package:
   - mariadb-client
+  - python3-dbus
 
 # mariadb_backup_download: false
 # mariadb_backup_download_directory: "/tmp/mariadb_backup/{{ mariadb_backup_version }}"

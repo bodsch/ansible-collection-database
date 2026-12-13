@@ -1,0 +1,7 @@
+---
+
+mariadb_backup_client_package:
+  - mariadb-client
+  - python3-dbus
+
+...
