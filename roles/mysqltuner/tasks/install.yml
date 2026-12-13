@@ -1,6 +1,8 @@
 ---
 
 - name: check for archive {{ mysqltuner_local_tmp_directory }}/mysqltuner_{{ mysqltuner_version }}.zip on ansible controller
+  when:
+    - not running_in_check_mode
   delegate_to: localhost
   become: false
   run_once: true
@@ -12,6 +14,8 @@
   register: _mysqltuner_archive_checksum_local
 
 - name: check for archive mysqltuner_{{ mysqltuner_version }}.zip on destination
+  when:
+    - not running_in_check_mode
   ansible.builtin.stat:
     path: "{{ mysqltuner_remote_tmp_directory }}/mysqltuner_{{ mysqltuner_version }}.zip"
     get_checksum: true
@@ -20,20 +24,22 @@
   register: _mysqltuner_archive_checksum_remote
 
 - name: set facts
+  when:
+    - not running_in_check_mode
   ansible.builtin.set_fact:
     mysqltuner_mysqltuner_archive_checksum_local: "{{ _mysqltuner_archive_checksum_local.stat.checksum | default('+') }}"
     mysqltuner_mysqltuner_archive_checksum_remote: "{{ _mysqltuner_archive_checksum_remote.stat.checksum | default('-') }}"
 
 - name: transfer mysqltuner to destination instance
-  tags:
-    - mysqltuner
   when:
+    - not running_in_check_mode
     - mysqltuner_install_path is defined and mysqltuner_install_path | length != 0
     - _mysqltuner_archive_checksum_local.stat.exists | default(true) | bool and
       not _mysqltuner_archive_checksum_remote.stat.exists | default(false) | bool or
       mysqltuner_mysqltuner_archive_checksum_local != mysqltuner_mysqltuner_archive_checksum_remote
+  tags:
+    - mysqltuner
   block:
-
     - name: propagate mysqltuner_{{ mysqltuner_version }}.zip
       become: true
       ansible.builtin.copy:
@@ -54,6 +60,8 @@
         remote_src: true
 
 - name: detect installed mysqltuner binary
+  when:
+    - not running_in_check_mode
   ansible.builtin.stat:
     path: "{{ mysqltuner_install_path }}/mysqltuner.pl"
     get_checksum: true
@@ -62,13 +70,15 @@
   register: stat_mysqltuner_binary
 
 - name: fail when extracted binary are missing
-  ansible.builtin.fail:
-    msg: "missing extracted binary on ansible controller"
   when:
     - not running_in_check_mode
     - not stat_mysqltuner_binary.stat.exists
+  ansible.builtin.fail:
+    msg: "missing extracted binary on ansible controller"
 
 - name: detect activated mysqltuner binary
+  when:
+    - not running_in_check_mode
   ansible.builtin.stat:
     path: "/usr/local/bin/mysqltuner.pl"
     get_checksum: true

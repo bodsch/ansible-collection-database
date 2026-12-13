@@ -1,6 +1,8 @@
 ---
 
 - name: create download directory
+  when:
+    - not running_in_check_mode
   become: false
   delegate_to: localhost
   ansible.builtin.file:
@@ -8,12 +10,36 @@
     state: directory
     mode: "0750"
 
+- name: check for mysqltuner.pl on destination
+  when:
+    - not running_in_check_mode
+  ansible.builtin.stat:
+    path: "{{ mysqltuner_install_path }}/mysqltuner.pl"
+    get_checksum: true
+    get_mime: false
+    get_attributes: false
+  register: _mysqltuner_remote
+
+- name: check for mysqltuner.pl on ansible controller
+  when:
+    - not running_in_check_mode
+  become: false
+  delegate_to: localhost
+  ansible.builtin.stat:
+    path: "{{ mysqltuner_local_tmp_directory }}/mysqltuner.pl"
+    get_checksum: true
+    get_mime: false
+    get_attributes: false
+  register: _mysqltuner_controller
+
 - name: clone mysqltuner repository to ansible-host
   when:
+    - not running_in_check_mode
     - mysqltuner_source == "git"
   block:
-
     - name: download git sources to local directory
+      when:
+        - not _mysqltuner_controller.stat.exists | default(false) | bool
       become: false
       delegate_to: localhost
       ansible.builtin.git:
@@ -23,8 +49,11 @@
         depth: 1
         update: true
         force: true
+      register: _mysqltuner_clone
 
     - name: create transfer archive
+      when:
+        - _mysqltuner_clone.changed | default(false) | bool
       become: false
       delegate_to: localhost
       community.general.archive:
@@ -43,6 +72,7 @@
 
 - name: download mysqltuner archive to ansible-host
   when:
+    - not running_in_check_mode
     - mysqltuner_source == "archive"
   block:
     - name: detect the downloaded mysqltuner archive
